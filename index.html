@@ -3,34 +3,622 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Входящие заявки</title>
+  <title>Входящие заявки — Neowise</title>
   <style>
-    body { max-width: 40rem; margin: 2rem auto; padding: 0 1rem; font: 1rem/1.5 system-ui, sans-serif; }
-    textarea { box-sizing: border-box; display: block; width: 100%; margin: .5rem 0; padding: .5rem; font: inherit; }
-    button { padding: .4rem .8rem; font: inherit; }
-    pre { white-space: pre-wrap; }
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      --blue-50:  #eff6ff;
+      --blue-100: #dbeafe;
+      --blue-200: #bfdbfe;
+      --blue-500: #3b82f6;
+      --blue-600: #2563eb;
+      --blue-700: #1d4ed8;
+      --blue-800: #1e40af;
+      --blue-900: #1e3a8a;
+      --slate-50:  #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-400: #94a3b8;
+      --slate-500: #64748b;
+      --slate-700: #334155;
+      --slate-900: #0f172a;
+      --red-500: #ef4444;
+      --red-50:  #fef2f2;
+      --amber-500: #f59e0b;
+      --amber-50:  #fffbeb;
+      --amber-100: #fef3c7;
+      --green-600: #16a34a;
+      --green-50:  #f0fdf4;
+      --green-100: #dcfce7;
+      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / .05);
+      --shadow:    0 1px 3px 0 rgb(0 0 0 / .1), 0 1px 2px -1px rgb(0 0 0 / .1);
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / .1), 0 2px 4px -2px rgb(0 0 0 / .1);
+      --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / .1), 0 4px 6px -4px rgb(0 0 0 / .1);
+    }
+
+    html { height: 100%; }
+
+    body {
+      min-height: 100%;
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 1rem;
+      line-height: 1.6;
+      color: var(--slate-900);
+      background: linear-gradient(135deg, #e0eaff 0%, #f0f4ff 50%, #e8f0ff 100%);
+      background-attachment: fixed;
+    }
+
+    /* ---- Header ---- */
+    .header {
+      background: linear-gradient(135deg, var(--blue-700) 0%, var(--blue-600) 60%, #4f8ef7 100%);
+      padding: 2rem 1rem 2.5rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .header::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+    .header-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 3rem;
+      height: 3rem;
+      background: rgba(255,255,255,.18);
+      border-radius: 12px;
+      margin-bottom: .75rem;
+      backdrop-filter: blur(4px);
+    }
+    .header-icon svg { width: 1.5rem; height: 1.5rem; fill: #fff; }
+    .header h1 {
+      margin: 0 0 .25rem;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -.01em;
+    }
+    .header p {
+      margin: 0;
+      color: var(--blue-200);
+      font-size: .9rem;
+    }
+
+    /* ---- Main layout ---- */
+    .container {
+      max-width: 42rem;
+      margin: 0 auto;
+      padding: 2rem 1rem 3rem;
+    }
+
+    /* ---- Card ---- */
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .card-body { padding: 1.75rem; }
+
+    /* ---- Form elements ---- */
+    .field-label {
+      display: block;
+      font-size: .875rem;
+      font-weight: 600;
+      color: var(--slate-700);
+      margin-bottom: .4rem;
+    }
+    .field-label .hint {
+      font-weight: 400;
+      color: var(--slate-400);
+      font-size: .8rem;
+      margin-left: .3rem;
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      padding: .75rem 1rem;
+      font: inherit;
+      font-size: .9375rem;
+      line-height: 1.5;
+      color: var(--slate-900);
+      background: var(--slate-50);
+      border: 1.5px solid var(--slate-200);
+      border-radius: 10px;
+      resize: vertical;
+      transition: border-color .15s, box-shadow .15s, background .15s;
+      outline: none;
+    }
+    textarea::placeholder { color: var(--slate-400); }
+    textarea:focus {
+      border-color: var(--blue-500);
+      background: #fff;
+      box-shadow: 0 0 0 3px var(--blue-100);
+    }
+    textarea.invalid {
+      border-color: var(--red-500);
+      background: var(--red-50);
+      box-shadow: 0 0 0 3px #fee2e2;
+    }
+    textarea.invalid:focus {
+      box-shadow: 0 0 0 3px #fecaca;
+    }
+
+    .val-error {
+      display: none;
+      align-items: center;
+      gap: .35rem;
+      margin-top: .4rem;
+      font-size: .8125rem;
+      color: var(--red-500);
+      font-weight: 500;
+    }
+    .val-error.show { display: flex; }
+    .val-error svg { flex-shrink: 0; width: 1em; height: 1em; fill: currentColor; }
+
+    .form-footer {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    /* ---- Button ---- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .6rem 1.4rem;
+      font: inherit;
+      font-size: .9375rem;
+      font-weight: 600;
+      color: #fff;
+      background: linear-gradient(135deg, var(--blue-600) 0%, var(--blue-500) 100%);
+      border: none;
+      border-radius: 9px;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgb(37 99 235 / .4), 0 0 0 1px var(--blue-700);
+      transition: transform .1s, box-shadow .1s, opacity .15s;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgb(37 99 235 / .45), 0 0 0 1px var(--blue-700);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+      box-shadow: 0 1px 3px rgb(37 99 235 / .4), 0 0 0 1px var(--blue-700);
+    }
+    .btn:disabled { opacity: .55; cursor: default; }
+    .btn svg { width: 1em; height: 1em; fill: currentColor; flex-shrink: 0; }
+
+    /* ---- Status line ---- */
+    .status-line {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      font-size: .875rem;
+      color: var(--slate-500);
+      min-height: 1.4rem;
+    }
+    .spinner {
+      width: .9em; height: .9em;
+      border: 2px solid var(--blue-200);
+      border-top-color: var(--blue-600);
+      border-radius: 50%;
+      animation: spin .65s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ---- Result ---- */
+    #result { margin-top: 1.25rem; }
+
+    .result-card {
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      animation: fadeUp .22s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Success */
+    .result-card.success {
+      border: 1.5px solid var(--blue-200);
+    }
+    .result-card.success .result-header {
+      background: linear-gradient(135deg, var(--blue-600) 0%, var(--blue-500) 100%);
+      padding: .75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+    }
+    .result-card.success .result-header svg { fill: #fff; width: 1.1rem; height: 1.1rem; flex-shrink: 0; }
+    .result-card.success .result-header-text {
+      font-size: .875rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: .02em;
+      text-transform: uppercase;
+    }
+    .result-card.success .result-body {
+      background: var(--blue-50);
+      padding: 1.25rem;
+    }
+
+    .result-section { margin-bottom: 1rem; }
+    .result-section:last-child { margin-bottom: 0; }
+    .result-section-label {
+      font-size: .7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--blue-600);
+      margin: 0 0 .4rem;
+    }
+
+    /* Topic pill */
+    .topic-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      padding: .3em .8em;
+      border-radius: 999px;
+      font-size: .875rem;
+      font-weight: 700;
+      border: 1.5px solid currentColor;
+    }
+    .topic-pill[data-topic="delivery"] { color: #0369a1; background: #e0f2fe; border-color: #bae6fd; }
+    .topic-pill[data-topic="pricing"]  { color: #92400e; background: #fef3c7; border-color: #fde68a; }
+    .topic-pill[data-topic="other"]    { color: #5b21b6; background: #ede9fe; border-color: #ddd6fe; }
+    .topic-pill svg { width: .9em; height: .9em; fill: currentColor; }
+
+    /* Draft box */
+    .draft-box {
+      background: #fff;
+      border: 1.5px solid var(--blue-200);
+      border-radius: 8px;
+      padding: .75rem 1rem;
+      font-size: .9375rem;
+      color: var(--slate-700);
+      white-space: pre-wrap;
+      margin: 0;
+      line-height: 1.55;
+    }
+
+    /* Manual review */
+    .result-card.manual {
+      border: 1.5px solid #fcd34d;
+    }
+    .result-card.manual .result-header {
+      background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+      padding: .75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+    }
+    .result-card.manual .result-header svg { fill: #fff; width: 1.1rem; height: 1.1rem; flex-shrink: 0; }
+    .result-card.manual .result-header-text {
+      font-size: .875rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: .02em;
+      text-transform: uppercase;
+    }
+    .result-card.manual .result-body {
+      background: var(--amber-50);
+      padding: 1.25rem;
+    }
+    .manual-title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #92400e;
+      margin: 0 0 .3rem;
+    }
+    .manual-desc {
+      font-size: .9rem;
+      color: #78350f;
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    /* ---- Divider ---- */
+    .card-divider {
+      height: 1px;
+      background: var(--slate-100);
+      margin: 0 1.75rem;
+    }
+
+    /* ---- Shortcuts hint ---- */
+    .shortcuts {
+      padding: .75rem 1.75rem;
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .shortcut-tag {
+      font-size: .78rem;
+      color: var(--slate-400);
+      display: flex;
+      align-items: center;
+      gap: .3rem;
+    }
+    .kbd {
+      display: inline-block;
+      padding: .05em .35em;
+      border: 1px solid var(--slate-200);
+      border-radius: 4px;
+      font-size: .75rem;
+      background: var(--slate-50);
+      color: var(--slate-500);
+      font-family: ui-monospace, monospace;
+      box-shadow: 0 1px 0 var(--slate-200);
+    }
+
+    /* ---- Validation info block ---- */
+    .validation-info {
+      margin-top: 1.5rem;
+      border-radius: 12px;
+      border: 1.5px solid var(--blue-200);
+      background: var(--blue-50);
+      padding: 1rem 1.25rem;
+    }
+    .validation-info-title {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      font-size: .8125rem;
+      font-weight: 700;
+      color: var(--blue-700);
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin: 0 0 .6rem;
+    }
+    .validation-info-title svg { fill: var(--blue-600); width: .9em; height: .9em; }
+    .validation-info ul {
+      margin: 0;
+      padding-left: 1.25rem;
+      font-size: .8125rem;
+      color: var(--blue-800);
+      line-height: 1.6;
+    }
+    .validation-info li { margin-bottom: .2rem; }
+    .validation-info li:last-child { margin-bottom: 0; }
+    .validation-info code {
+      font-family: ui-monospace, monospace;
+      font-size: .8em;
+      background: var(--blue-100);
+      padding: .05em .3em;
+      border-radius: 3px;
+    }
   </style>
 </head>
 <body>
-  <h1>Входящие заявки</h1>
-  <form>
-    <label for="message">Текст заявки</label>
-    <textarea id="message" rows="4"></textarea>
-    <button type="submit">Разобрать заявку</button>
-  </form>
-  <pre id="result" aria-live="polite"></pre>
+
+  <header class="header">
+    <div class="header-icon">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/>
+      </svg>
+    </div>
+    <h1>Входящие заявки</h1>
+    <p>AI-помощник для первичного разбора обращений</p>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <div class="card-body">
+
+        <form id="triage-form" novalidate>
+          <label class="field-label" for="message">
+            Текст заявки
+            <span class="hint">— минимум 1 символ</span>
+          </label>
+
+          <!--
+            Валидация фронтенда (до отправки на сервер):
+            1. Пустое поле / только пробелы → ошибка, фокус возвращается в поле.
+            2. Поле подсвечивается красной рамкой; при любом вводе ошибка снимается.
+            3. Кнопка недоступна во время запроса (спиннер).
+            Серверная валидация дублирует правила: HTTP 400 при пустой строке,
+            отсутствующем поле text, нестроковом значении или битом JSON.
+          -->
+          <textarea
+            id="message"
+            rows="5"
+            placeholder="Например: Здравствуйте, хочу уточнить стоимость доставки в Казань…"
+            aria-describedby="val-msg"
+          ></textarea>
+
+          <p id="val-msg" class="val-error" role="alert">
+            <svg viewBox="0 0 20 20"><path d="M10 2a8 8 0 100 16A8 8 0 0010 2zm0 12a1 1 0 110-2 1 1 0 010 2zm1-4a1 1 0 11-2 0V7a1 1 0 112 0v3z"/></svg>
+            Введите текст заявки перед отправкой.
+          </p>
+
+          <div class="form-footer">
+            <button class="btn" type="submit" id="submit-btn">
+              <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+              Разобрать заявку
+            </button>
+            <span class="status-line" id="status-msg"></span>
+          </div>
+        </form>
+
+        <div id="result"></div>
+
+      </div>
+
+      <div class="card-divider"></div>
+      <div class="shortcuts">
+        <span class="shortcut-tag">
+          <kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">Enter</kbd> — отправить
+        </span>
+        <span class="shortcut-tag">
+          <kbd class="kbd">Esc</kbd> — очистить поле
+        </span>
+      </div>
+    </div>
+
+    <!-- Блок с описанием правил валидации -->
+    <div class="validation-info">
+      <p class="validation-info-title">
+        <svg viewBox="0 0 20 20"><path d="M10 2a8 8 0 100 16A8 8 0 0010 2zm1 11H9v-2h2v2zm0-4H9V6h2v3z"/></svg>
+        Правила валидации
+      </p>
+      <ul>
+        <li><strong>Фронтенд:</strong> пустая строка или только пробелы — форма не отправляется, поле подсвечивается.</li>
+        <li><strong>Сервер HTTP 400:</strong> отсутствует поле <code>text</code>, значение не строка, пустая строка или битый JSON.</li>
+        <li><strong>Сбой AI → ручной разбор:</strong> таймаут (&gt;300 мс), исключение, не-JSON ответ, недопустимая тема (<code>delivery</code> / <code>pricing</code> / <code>other</code>), пустой черновик.</li>
+        <li><strong>Тестовые метки в тексте:</strong> <code>[timeout]</code> <code>[error]</code> <code>[bad-json]</code> <code>[bad-topic]</code> <code>[empty-draft]</code> — включают сценарии сбоя.</li>
+      </ul>
+    </div>
+  </div>
+
   <script type="module">
-    const form = document.querySelector("form");
-    const result = document.querySelector("#result");
+    const form      = document.getElementById("triage-form");
+    const textarea  = document.getElementById("message");
+    const valMsg    = document.getElementById("val-msg");
+    const result    = document.getElementById("result");
+    const statusMsg = document.getElementById("status-msg");
+    const submitBtn = document.getElementById("submit-btn");
+
+    const TOPIC_META = {
+      delivery: {
+        label: "Доставка",
+        icon: `<svg viewBox="0 0 24 24"><path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2a3 3 0 006 0h6a3 3 0 006 0h2v-5l-3-4zm-5 9a1.5 1.5 0 01-3 0 1.5 1.5 0 013 0zM15 10V9.5l1.96 2.5H15V10zm-9 7a1.5 1.5 0 01-3 0 1.5 1.5 0 013 0z"/></svg>`,
+      },
+      pricing: {
+        label: "Цена / стоимость",
+        icon: `<svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>`,
+      },
+      other: {
+        label: "Другое",
+        icon: `<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>`,
+      },
+    };
+
+    // Снимаем ошибку валидации при вводе
+    textarea.addEventListener("input", () => {
+      textarea.classList.remove("invalid");
+      valMsg.classList.remove("show");
+    });
+
+    // Ctrl+Enter — отправить
+    textarea.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") form.requestSubmit();
+    });
+
+    // Esc — очистить поле
+    textarea.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        textarea.value = "";
+        textarea.classList.remove("invalid");
+        valMsg.classList.remove("show");
+      }
+    });
+
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
-      const reply = await fetch("/api/triage", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: document.querySelector("#message").value }),
-      });
-      result.textContent = JSON.stringify(await reply.json(), null, 2);
+
+      const text = textarea.value.trim();
+
+      // Фронтенд-валидация: пустой ввод
+      if (text === "") {
+        textarea.classList.add("invalid");
+        valMsg.classList.add("show");
+        textarea.focus();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      statusMsg.innerHTML = '<span class="spinner"></span>Анализируем заявку…';
+      result.innerHTML = "";
+
+      let data;
+      try {
+        const reply = await fetch("/api/triage", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text }),
+        });
+        data = await reply.json();
+      } catch {
+        statusMsg.textContent = "";
+        submitBtn.disabled = false;
+        result.innerHTML = renderManual("Не удалось связаться с сервером. Попробуйте ещё раз.");
+        return;
+      }
+
+      statusMsg.textContent = "";
+      submitBtn.disabled = false;
+
+      if (data.status === "ready") {
+        result.innerHTML = renderReady(data.topic, data.draft);
+      } else {
+        result.innerHTML = renderManual();
+      }
     });
+
+    function renderReady(topic, draft) {
+      const meta  = TOPIC_META[topic] ?? { label: esc(topic), icon: "" };
+      return `
+        <div class="result-card success">
+          <div class="result-header">
+            <svg viewBox="0 0 24 24" style="fill:#fff;width:1.1rem;height:1.1rem">
+              <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/>
+            </svg>
+            <span class="result-header-text">AI разобрал заявку</span>
+          </div>
+          <div class="result-body">
+            <div class="result-section">
+              <p class="result-section-label">Тема обращения</p>
+              <span class="topic-pill" data-topic="${esc(topic)}">
+                ${meta.icon}${esc(meta.label)}
+              </span>
+            </div>
+            <div class="result-section">
+              <p class="result-section-label">Черновик ответа</p>
+              <p class="draft-box">${esc(draft)}</p>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderManual(customMsg) {
+      const msg = customMsg ?? "AI не смог разобрать заявку автоматически — возможно, истёк таймаут или получен некорректный ответ.";
+      return `
+        <div class="result-card manual">
+          <div class="result-header">
+            <svg viewBox="0 0 24 24" style="fill:#fff;width:1.1rem;height:1.1rem">
+              <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
+            </svg>
+            <span class="result-header-text">Требуется ручной разбор</span>
+          </div>
+          <div class="result-body">
+            <p class="manual-title">Автоматический анализ недоступен</p>
+            <p class="manual-desc">${esc(msg)} Пожалуйста, разберите заявку самостоятельно.</p>
+          </div>
+        </div>`;
+    }
+
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
   </script>
 </body>
 </html>
